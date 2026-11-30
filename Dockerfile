@@ -1,17 +1,12 @@
-FROM bellsoft/liberica-openjdk-alpine:25
+FROM gcr.io/distroless/java25-debian13:nonroot@sha256:4618e7a1a1f5177222985347e1ffd503076f6be5837b89c8fd02800bd8551bde AS builder
+COPY target/mummu-*-SNAPSHOT.jar /tmp/application.jar
+# No shell, and nonroot can only write to /tmp
+RUN [ "/usr/bin/java", "-Djarmode=tools", "-jar", "/tmp/application.jar", "extract", "--layers", "--destination", "/tmp/extracted" ]
 
-RUN apk update && apk upgrade && apk add --no-cache \
-    tini
-
+FROM gcr.io/distroless/java25-debian13:nonroot@sha256:4618e7a1a1f5177222985347e1ffd503076f6be5837b89c8fd02800bd8551bde
 WORKDIR /deployments
-COPY target/mummu-*-SNAPSHOT.jar /deployments/mummu.jar
-
-COPY docker-entrypoint.sh /docker-entrypoint.sh
-RUN chmod a+x /docker-entrypoint.sh
-ENTRYPOINT ["sh", "/docker-entrypoint.sh"]
-
-RUN addgroup appuser && adduser --disabled-password appuser --ingroup appuser
-RUN chown -R appuser:appuser /deployments
-USER appuser
-
-CMD [ "/sbin/tini", "--", "java", "-jar", "/deployments/mummu.jar" ]
+COPY --from=builder /tmp/extracted/dependencies/ ./
+COPY --from=builder /tmp/extracted/spring-boot-loader/ ./
+COPY --from=builder /tmp/extracted/snapshot-dependencies/ ./
+COPY --from=builder /tmp/extracted/application/ ./
+ENTRYPOINT [ "/usr/bin/java", "-jar", "application.jar" ]

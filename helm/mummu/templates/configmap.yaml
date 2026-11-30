@@ -51,6 +51,7 @@ data:
 
     # stop place data 
     no.entur.mummu.data-file=/tmp/netex_data.zip
+    no.entur.mummu.data-url=${NETEX_DATA_URL}
 
     # stop place updater
     no.entur.mummu.stopplacesupdater.enabled=true
