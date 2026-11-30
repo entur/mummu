@@ -12,6 +12,7 @@ import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -56,6 +57,16 @@ class NetexEntitiesIndexLoaderTest {
 
         assertTrue(Files.exists(target));
         assertFalse(loader.getNetexEntitiesIndex().getStopPlaceIndex().getLatestVersions().isEmpty());
+    }
+
+    @Test
+    void replacesLargerExistingFile() throws IOException {
+        Path target = tempDir.resolve("netex_data.zip");
+        Files.write(target, new byte[(int) Files.size(FIXTURE) * 2]);
+
+        new NetexEntitiesIndexLoader(target.toString(), baseUrl + "/data.zip");
+
+        assertEquals(Files.size(FIXTURE), Files.size(target));
     }
 
     @Test
