@@ -113,7 +113,6 @@ jobs:
       path: 'src/main/resources/public/openapi.json'
 
   docker-build:
-    if: github.repository_owner == 'entur' && github.event_name == 'push' && github.ref == 'refs/heads/master'
     needs: [maven-verify]
     uses: entur/gha-docker/.github/workflows/build.yml@v1
     with:
@@ -125,6 +124,7 @@ jobs:
     with:
       image_artifact: ${{ needs.docker-build.outputs.image_artifact }}
   docker-push:
+    if: github.repository_owner == 'entur' && github.event_name == 'push' && github.ref == 'refs/heads/master'
     needs: [docker-build]
     uses: entur/gha-docker/.github/workflows/push.yml@v1
 
