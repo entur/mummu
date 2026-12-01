@@ -6,6 +6,11 @@ on:
   pull_request:
     branches:
       - master
+# A new push to a PR cancels the PR's older run. Runs on master are never cancelled here, since that
+# could stop a deploy halfway; the approval jobs below handle master.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 jobs:
   maven-verify:
     runs-on: ubuntu-26.04
@@ -152,6 +157,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: Approve
+    # A newer run reaching this approval cancels the older run's pending one. One group per stage,
+    # so an older run reaching prd approval cannot cancel a newer run's tst approval.
+    concurrency:
+      group: ${{ github.workflow }}-approval-tst
+      cancel-in-progress: true
     steps:
       - name: Manual approval
         shell: bash
@@ -175,6 +185,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: Approve
+    concurrency:
+      group: ${{ github.workflow }}-approval-prd
+      cancel-in-progress: true
     steps:
       - name: Manual approval
         shell: bash
