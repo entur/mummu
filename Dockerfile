@@ -9,4 +9,4 @@ COPY --from=builder /tmp/extracted/dependencies/ ./
 COPY --from=builder /tmp/extracted/spring-boot-loader/ ./
 COPY --from=builder /tmp/extracted/snapshot-dependencies/ ./
 COPY --from=builder /tmp/extracted/application/ ./
-ENTRYPOINT [ "/usr/bin/java", "-jar", "application.jar" ]
+ENTRYPOINT [ "/usr/bin/java", "--enable-native-access=ALL-UNNAMED", "-jar", "application.jar" ]
