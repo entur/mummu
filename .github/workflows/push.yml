@@ -7,7 +7,7 @@ on:
     branches:
       - master
 # A new push to a PR cancels the PR's older run. Runs on master are never cancelled here, since that
-# could stop a deploy halfway; the approval jobs below handle master.
+# could stop a deploy halfway; the supersede jobs below handle master.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
@@ -151,17 +151,19 @@ jobs:
       release_name: mummu
     secrets: inherit
 
-  approval-tst:
+  supersede-tst:
     if: ${{ github.ref == 'refs/heads/master' }}
     needs: deploy-dev
+    uses: ./.github/workflows/supersede.yml
+    permissions:
+      actions: write
+
+  approval-tst:
+    if: ${{ github.ref == 'refs/heads/master' }}
+    needs: [ deploy-dev, supersede-tst ]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: Approve
-    # A newer run reaching this approval cancels the older run's pending one. One group per stage,
-    # so an older run reaching prd approval cannot cancel a newer run's tst approval.
-    concurrency:
-      group: ${{ github.workflow }}-approval-tst
-      cancel-in-progress: true
     steps:
       - name: Manual approval
         shell: bash
@@ -179,15 +181,19 @@ jobs:
       release_name: mummu
     secrets: inherit
 
-  approval-prd:
+  supersede-prd:
     if: ${{ github.ref == 'refs/heads/master' }}
     needs: deploy-tst
+    uses: ./.github/workflows/supersede.yml
+    permissions:
+      actions: write
+
+  approval-prd:
+    if: ${{ github.ref == 'refs/heads/master' }}
+    needs: [ deploy-tst, supersede-prd ]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: Approve
-    concurrency:
-      group: ${{ github.workflow }}-approval-prd
-      cancel-in-progress: true
     steps:
       - name: Manual approval
         shell: bash
