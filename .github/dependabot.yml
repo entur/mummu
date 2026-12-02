@@ -65,6 +65,11 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+    # springdoc 3.2 moves swagger-core to Jackson 3. The test validator
+    # (com.atlassian.oai) uses swagger-parser, which needs Jackson 2.
+    ignore:
+      - dependency-name: "org.springdoc:*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
 
   #   - package-ecosystem: "npm"
   #     directories: ["/"]
