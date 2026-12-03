@@ -18,6 +18,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 @Component
 public class NetexEntitiesIndexLoader {
@@ -25,19 +28,63 @@ public class NetexEntitiesIndexLoader {
     private final NetexEntitiesIndex netexEntitiesIndex;
     private final NetexParser parser = new NetexParser();
 
+    /**
+     * @param dataFile path of the NeTEx zip to parse. Without a data URL this may be a comma-separated list
+     *                 of local zip files. With data URLs it is the download target of the first URL; further
+     *                 URLs are downloaded next to it with an index suffix (netex_data-1.zip, netex_data-2.zip, ...).
+     * @param dataUrl  optional comma-separated list of URLs to NeTEx zip files. All files are parsed into the
+     *                 same index, in the given order.
+     */
     @Autowired
     public NetexEntitiesIndexLoader(@Value("${no.entur.mummu.data-file}") String dataFile,
                                     @Value("${no.entur.mummu.data-url:}") String dataUrl) throws IOException {
-        if (!dataUrl.isBlank()) {
-            download(URI.create(dataUrl), Path.of(dataFile));
+        List<Path> files = resolveDataFiles(dataFile, dataUrl);
+        NetexEntitiesIndex index = null;
+        for (Path file : files) {
+            long now = System.currentTimeMillis();
+            index = index == null ? parser.parse(file.toString()) : parser.parse(file.toString(), index);
+            log.info("Parsed NeTEx file {} in {} ms", file, System.currentTimeMillis() - now);
         }
-        long now = System.currentTimeMillis();
-        netexEntitiesIndex = parser.parse(dataFile);
-        log.info("Parsed NeTEx file in {} ms", System.currentTimeMillis() - now);
+        netexEntitiesIndex = index;
     }
 
     public NetexEntitiesIndexLoader(String dataFile) throws IOException {
         this(dataFile, "");
+    }
+
+    static List<Path> resolveDataFiles(String dataFile, String dataUrl) throws IOException {
+        List<String> urls = splitList(dataUrl);
+        if (urls.isEmpty()) {
+            List<Path> files = splitList(dataFile).stream().map(Path::of).toList();
+            if (files.isEmpty()) {
+                throw new IllegalArgumentException("no.entur.mummu.data-file must be set");
+            }
+            return files;
+        }
+        Path base = Path.of(dataFile.trim());
+        List<Path> files = new ArrayList<>();
+        for (int i = 0; i < urls.size(); i++) {
+            Path target = i == 0 ? base : indexedPath(base, i);
+            download(URI.create(urls.get(i)), target);
+            files.add(target);
+        }
+        return files;
+    }
+
+    static Path indexedPath(Path base, int index) {
+        String name = base.getFileName().toString();
+        int dot = name.lastIndexOf('.');
+        String indexed = dot > 0
+                ? name.substring(0, dot) + "-" + index + name.substring(dot)
+                : name + "-" + index;
+        return base.resolveSibling(indexed);
+    }
+
+    private static List<String> splitList(String value) {
+        return Arrays.stream(value.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toList();
     }
 
     static void download(URI uri, Path target) throws IOException {

@@ -1,7 +1,7 @@
 common:
   configmap:
     data:
-      NETEX_DATA_URL: https://storage.googleapis.com/marduk-dev/tiamat/Full_latest.zip
+      NETEX_DATA_URL: https://storage.googleapis.com/marduk-dev/tiamat/Full_latest.zip,https://storage.googleapis.com/marduk-dev/farezones/Current_latest.zip
   env: dev
   replicas: 1
 
