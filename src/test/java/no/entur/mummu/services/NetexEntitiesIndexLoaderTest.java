@@ -11,12 +11,14 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -109,6 +111,19 @@ class NetexEntitiesIndexLoaderTest {
         Set<String> expected = new HashSet<>(stopPlaceIds(new NetexEntitiesIndexLoader(FIXTURE.toString())));
         expected.addAll(stopPlaceIds(new NetexEntitiesIndexLoader(SECOND_FIXTURE.toString())));
         assertEquals(expected, stopPlaceIds(loader));
+    }
+
+    @Test
+    void keepsEarliestPublicationTimestampAcrossFiles() throws IOException {
+        LocalDateTime first = new NetexEntitiesIndexLoader(FIXTURE.toString()).getNetexEntitiesIndex().getPublicationTimestamp();
+        LocalDateTime second = new NetexEntitiesIndexLoader(SECOND_FIXTURE.toString()).getNetexEntitiesIndex().getPublicationTimestamp();
+        LocalDateTime earliest = first.isBefore(second) ? first : second;
+        assertNotEquals(first, second);
+
+        assertEquals(earliest, new NetexEntitiesIndexLoader(FIXTURE + "," + SECOND_FIXTURE, "")
+                .getNetexEntitiesIndex().getPublicationTimestamp());
+        assertEquals(earliest, new NetexEntitiesIndexLoader(SECOND_FIXTURE + "," + FIXTURE, "")
+                .getNetexEntitiesIndex().getPublicationTimestamp());
     }
 
     @Test

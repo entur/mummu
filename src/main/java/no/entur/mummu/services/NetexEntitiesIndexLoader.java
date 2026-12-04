@@ -2,6 +2,7 @@ package no.entur.mummu.services;
 
 import org.entur.netex.NetexParser;
 import org.entur.netex.index.api.NetexEntitiesIndex;
+import org.entur.netex.index.impl.NetexEntitiesIndexImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -39,12 +41,15 @@ public class NetexEntitiesIndexLoader {
     public NetexEntitiesIndexLoader(@Value("${no.entur.mummu.data-file}") String dataFile,
                                     @Value("${no.entur.mummu.data-url:}") String dataUrl) throws IOException {
         List<Path> files = resolveDataFiles(dataFile, dataUrl);
-        NetexEntitiesIndex index = null;
+        NetexEntitiesIndex index = new NetexEntitiesIndexImpl();
+        LocalDateTime earliestPublicationTimestamp = null;
         for (Path file : files) {
             long now = System.currentTimeMillis();
-            index = index == null ? parser.parse(file.toString()) : parser.parse(file.toString(), index);
+            parser.parse(file.toString(), index);
             log.info("Parsed NeTEx file {} in {} ms", file, System.currentTimeMillis() - now);
+            earliestPublicationTimestamp = earliest(earliestPublicationTimestamp, index.getPublicationTimestamp());
         }
+        index.setPublicationTimestamp(earliestPublicationTimestamp);
         netexEntitiesIndex = index;
     }
 
@@ -78,6 +83,13 @@ public class NetexEntitiesIndexLoader {
                 ? name.substring(0, dot) + "-" + index + name.substring(dot)
                 : name + "-" + index;
         return base.resolveSibling(indexed);
+    }
+
+    private static LocalDateTime earliest(LocalDateTime current, LocalDateTime candidate) {
+        if (current == null) {
+            return candidate;
+        }
+        return candidate != null && candidate.isBefore(current) ? candidate : current;
     }
 
     private static List<String> splitList(String value) {
