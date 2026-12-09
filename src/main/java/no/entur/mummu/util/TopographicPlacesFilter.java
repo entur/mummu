@@ -1,6 +1,5 @@
 package no.entur.mummu.util;
 
-import org.entur.netex.index.api.NetexEntityIndex;
 import org.entur.netex.index.api.VersionedNetexEntityIndex;
 import org.entur.netex2.model.StopPlace;
 import org.entur.netex2.model.TopographicPlace;

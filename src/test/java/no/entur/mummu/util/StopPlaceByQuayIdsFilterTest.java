@@ -9,7 +9,6 @@ import org.entur.netex2.model.Quays_RelStructure;
 import org.entur.netex2.model.StopPlace;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 

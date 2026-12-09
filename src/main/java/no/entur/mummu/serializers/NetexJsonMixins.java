@@ -7,7 +7,6 @@ import org.entur.netex2.model.CoveredEnumeration;
 import org.entur.netex2.model.ParkingAreaRefStructure;
 import org.entur.netex2.model.PublicCodeStructure;
 import org.entur.netex2.model.StopPlaceRefStructure;
-import org.entur.netex2.model.ZoneRefStructure;
 
 import java.util.List;
 
