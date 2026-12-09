@@ -56,6 +56,13 @@ public class NetexJsonMixins {
         protected List<Object> sitePathLinkRefOrSitePathLink;
     }
 
+    /** Path junctions were a plain list of objects, named after its two item types, in NeTEx 1.x. */
+    public abstract static class SitePathJunctionsRelStructureMixin {
+        @JsonSerialize(using = JAXBElementUnwrappingSerializer.class)
+        @JsonProperty("pathJunctionRefOrPathJunction")
+        protected List<JAXBElement<?>> genericPathJunctionRefOrSitePathJunctionOrPathJunction;
+    }
+
     public abstract static class ValidityConditionsRelStructureMixin {
         @JsonProperty("validityConditionRefOrValidBetweenOrValidityCondition_")
         protected List<Object> validityConditionRefOrValidBetweenOrValidityCondition;

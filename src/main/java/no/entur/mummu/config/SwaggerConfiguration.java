@@ -155,6 +155,10 @@ public class SwaggerConfiguration {
             // Properties that keep their NeTEx 1.x name
             renameProperty(schemas, "GroupMembershipRefs_RelStructure",
                     "groupOfPointsRef", "groupOfPointsRef_");
+            renameProperty(schemas, "SitePathJunctions_RelStructure",
+                    "genericPathJunctionRefOrSitePathJunctionOrPathJunction", "pathJunctionRefOrPathJunction");
+            // ... and is serialized unwrapped
+            setItems(schemas, "SitePathJunctions_RelStructure", "pathJunctionRefOrPathJunction", new Schema<>());
             renameProperty(schemas, "SitePathLinks_RelStructure",
                     "sitePathLinkRefOrSitePathLink", "pathLinkRefOrSitePathLink");
             renameProperty(schemas, "ValidityConditions_RelStructure",

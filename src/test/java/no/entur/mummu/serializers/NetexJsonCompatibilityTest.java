@@ -10,9 +10,13 @@ import org.entur.netex2.model.GroupOfStopPlacesRefStructure;
 import org.entur.netex2.model.MultilingualString;
 import org.entur.netex2.model.ObjectFactory;
 import org.entur.netex2.model.OtherPlaceEquipment;
+import org.entur.netex2.model.Parking;
 import org.entur.netex2.model.ParkingCapacity;
 import org.entur.netex2.model.ParkingProperties;
 import org.entur.netex2.model.ParkingRefStructure;
+import org.entur.netex2.model.PathJunction;
+import org.entur.netex2.model.SitePathJunctionRefStructure;
+import org.entur.netex2.model.SitePathJunctions_RelStructure;
 import org.entur.netex2.model.SitePathLinkRefStructure;
 import org.entur.netex2.model.PrintPresentationStructure;
 import org.entur.netex2.model.PublicCodeStructure;
@@ -139,6 +143,18 @@ class NetexJsonCompatibilityTest {
         assertEquals("{\"covered\":true}", json(new CycleStorageEquipment().withCovered(CoveredEnumeration.TRUE)));
         assertEquals("{\"covered\":false}", json(new CycleStorageEquipment().withCovered(CoveredEnumeration.FALSE)));
         assertEquals("{\"covered\":\"INDOORS\"}", json(new CycleStorageEquipment().withCovered(CoveredEnumeration.INDOORS)));
+    }
+
+    @Test
+    void pathJunctionsKeepTheirOldNameAndAreNotWrapped() throws Exception {
+        var pathJunctions = new SitePathJunctions_RelStructure()
+                .withGenericPathJunctionRefOrSitePathJunctionOrPathJunction(
+                        FACTORY.createPathJunction(new PathJunction().withId("NSR:PathJunction:1").withVersion("1")),
+                        FACTORY.createPathJunctionRef(new SitePathJunctionRefStructure().withRef("NSR:PathJunction:2")));
+        String expected = "{\"pathJunctions\":{\"pathJunctionRefOrPathJunction\":"
+                + "[{\"id\":\"NSR:PathJunction:1\",\"version\":\"1\"},{\"ref\":\"NSR:PathJunction:2\"}]}}";
+        assertEquals(expected, json(new StopPlace().withPathJunctions(pathJunctions)));
+        assertEquals(expected, json(new Parking().withPathJunctions(pathJunctions)));
     }
 
     @Test

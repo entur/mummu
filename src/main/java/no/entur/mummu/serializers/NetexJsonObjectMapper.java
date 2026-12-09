@@ -21,6 +21,7 @@ import org.entur.netex2.model.Quays_RelStructure;
 import org.entur.netex2.model.ScheduledStopPoint_DerivedViewStructure;
 import org.entur.netex2.model.ScheduledStopPoint_VersionStructure;
 import org.entur.netex2.model.SeatingEquipment_VersionStructure;
+import org.entur.netex2.model.SitePathJunctions_RelStructure;
 import org.entur.netex2.model.SitePathLinks_RelStructure;
 import org.entur.netex2.model.StopPlaceRefs_RelStructure;
 import org.entur.netex2.model.TariffZoneRefs_RelStructure;
@@ -84,6 +85,7 @@ public class NetexJsonObjectMapper {
                 .mixIn(StopPlaceRefs_RelStructure.class, NetexJsonMixins.StopPlaceRefsRelStructureMixin.class)
                 .mixIn(ParkingAreaRefs_RelStructure.class, NetexJsonMixins.ParkingAreaRefsRelStructureMixin.class)
                 .mixIn(GroupMembershipRefs_RelStructure.class, NetexJsonMixins.GroupMembershipRefsRelStructureMixin.class)
+                .mixIn(SitePathJunctions_RelStructure.class, NetexJsonMixins.SitePathJunctionsRelStructureMixin.class)
                 .mixIn(SitePathLinks_RelStructure.class, NetexJsonMixins.SitePathLinksRelStructureMixin.class)
                 .mixIn(ValidityConditions_RelStructure.class, NetexJsonMixins.ValidityConditionsRelStructureMixin.class)
                 .mixIn(ParkingProperties_VersionedChildStructure.class, NetexJsonMixins.ParkingRefMixin.class)
