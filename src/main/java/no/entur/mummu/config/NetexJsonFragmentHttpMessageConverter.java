@@ -1,12 +1,12 @@
 package no.entur.mummu.config;
 
 import no.entur.mummu.serializers.NetexJsonFragmentCache;
-import org.rutebanken.netex.model.EntityInVersionStructure;
-import org.rutebanken.netex.model.FareZone;
-import org.rutebanken.netex.model.Quay;
-import org.rutebanken.netex.model.StopPlace;
-import org.rutebanken.netex.model.TariffZone;
-import org.rutebanken.netex.model.TopographicPlace;
+import org.entur.netex2.model.EntityInVersionStructure;
+import org.entur.netex2.model.FareZone;
+import org.entur.netex2.model.Quay;
+import org.entur.netex2.model.StopPlace;
+import org.entur.netex2.model.TariffZone;
+import org.entur.netex2.model.TopographicPlace;
 import org.springframework.core.ResolvableType;
 import org.springframework.http.HttpInputMessage;
 import org.springframework.http.HttpOutputMessage;

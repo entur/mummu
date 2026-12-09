@@ -10,12 +10,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.rutebanken.helper.stopplace.changelog.StopPlaceChangelog;
-import org.rutebanken.netex.model.Quay;
-import org.rutebanken.netex.model.StopPlace;
+import org.entur.netex2.model.Quay;
+import org.entur.netex2.model.StopPlace;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -76,7 +77,7 @@ class NetexJsonFragmentCacheUpdateTest {
                 getClass().getClassLoader().getResourceAsStream("no/entur/mummu/updater/UpdateMultiModalFixture.xml"));
 
         StopPlace updated = latest();
-        assertEquals("test", updated.getDescription().getValue(), "precondition: the update landed in the index");
+        assertEquals(List.of("test"), updated.getDescription().getContent(), "precondition: the update landed in the index");
         assertTrue(fragmentText(updated).contains("\"test\""), "the cache served a stale fragment");
         assertArrayEquals(objectMapper.get().writeValueAsBytes(updated), cache.fragment(updated));
     }

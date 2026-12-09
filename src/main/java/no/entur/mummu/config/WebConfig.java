@@ -63,7 +63,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addFormatters(FormatterRegistry registry) {
         WebMvcConfigurer.super.addFormatters(registry);
-        registry.addFormatter(new StringToVehicleModeEnumeration());
+        registry.addFormatter(new StringToAllPublicTransportModesEnumeration());
         registry.addFormatter(new StringToStopTypeEnumeration());
     }
 

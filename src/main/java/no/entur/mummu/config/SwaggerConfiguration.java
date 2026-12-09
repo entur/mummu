@@ -10,8 +10,9 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
-import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.media.XML;
 import io.swagger.v3.oas.models.servers.Server;
 import io.swagger.v3.oas.models.tags.Tag;
 import org.springdoc.core.customizers.OpenApiCustomizer;
@@ -24,6 +25,8 @@ import org.springframework.context.annotation.Configuration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 @Configuration
 public class SwaggerConfiguration {
@@ -122,81 +125,113 @@ public class SwaggerConfiguration {
         parameter.setDescription(base + separator + limitInfo);
     }
 
+    /**
+     * Pins the schemas whose JSON shape is kept as it was with the NeTEx 1.x model,
+     * so that the spec matches what the serializers and mixins in
+     * {@code no.entur.mummu.serializers} write.
+     */
     @Bean
     public OpenApiCustomizer netexModelCompatibilityCustomizer() {
         return openApi -> {
             Map<String, Schema> schemas = openApi.getComponents().getSchemas();
             if (schemas == null) return;
 
-            // Fix TariffZoneRefs_RelStructure: rename tariffZoneRef_ back to tariffZoneRef
-            Schema tariffZoneRefs = schemas.get("TariffZoneRefs_RelStructure");
-            if (tariffZoneRefs != null && tariffZoneRefs.getProperties() != null) {
-                Map<String, Schema> props = tariffZoneRefs.getProperties();
-                if (props.containsKey("tariffZoneRef_")) {
-                    Schema tariffZoneRefProp = props.remove("tariffZoneRef_");
-                    // Restore original schema: array of TariffZoneRef with XML name
-                    Schema restoredProp = new ArraySchema()
-                            .items(new Schema<>().$ref("#/components/schemas/TariffZoneRef"));
-                    restoredProp.xml(new io.swagger.v3.oas.models.media.XML().name("TariffZoneRef"));
-                    props.put("tariffZoneRef", restoredProp);
-                    // Re-sort properties alphabetically
-                    Map<String, Schema> sorted = new LinkedHashMap<>();
-                    props.entrySet().stream()
-                            .sorted(Map.Entry.comparingByKey())
-                            .forEach(e -> sorted.put(e.getKey(), e.getValue()));
-                    tariffZoneRefs.setProperties(sorted);
-                    // Restore required field
-                    tariffZoneRefs.setRequired(List.of("tariffZoneRef"));
-                }
-            }
-
-            // Fix Quays_RelStructure: restore quayRefOrQuay items to empty schema
-            Schema quaysRel = schemas.get("Quays_RelStructure");
-            if (quaysRel != null && quaysRel.getProperties() != null) {
-                Map<String, Schema> props = quaysRel.getProperties();
-                Schema quayProp = props.get("quayRefOrQuay");
-                if (quayProp != null && quayProp.getItems() != null) {
-                    quayProp.setItems(new Schema<>());
-                }
-            }
-
-            // Fix ParkingAreas_RelStructure: rename parkingAreaRefOrParkingArea_ back
-            renameProperty(schemas, "ParkingAreas_RelStructure",
-                    "parkingAreaRefOrParkingArea_", "parkingAreaRefOrParkingArea");
-
-            // Fix StopPlacesInFrame_RelStructure: rename stopPlace_ back to stopPlace
-            Schema stopPlacesInFrame = schemas.get("StopPlacesInFrame_RelStructure");
-            if (stopPlacesInFrame != null && stopPlacesInFrame.getProperties() != null) {
-                Map<String, Schema> spProps = stopPlacesInFrame.getProperties();
-                if (spProps.containsKey("stopPlace_")) {
-                    spProps.remove("stopPlace_");
-                    Schema stopPlaceProp = new ArraySchema()
-                            .items(new Schema<>().$ref("#/components/schemas/StopPlace"));
-                    stopPlaceProp.xml(new io.swagger.v3.oas.models.media.XML().name("StopPlace"));
-                    spProps.put("stopPlace", stopPlaceProp);
-                    // Re-sort alphabetically
-                    Map<String, Schema> sorted = new LinkedHashMap<>();
-                    spProps.entrySet().stream()
-                            .sorted(Map.Entry.comparingByKey())
-                            .forEach(e -> sorted.put(e.getKey(), e.getValue()));
-                    stopPlacesInFrame.setProperties(sorted);
-                    stopPlacesInFrame.setRequired(List.of("stopPlace"));
-                }
-            }
-
-            // Fix StopPlaceRefs_RelStructure: restore items ref and required
+            // Lists of JAXBElement that are serialized unwrapped
+            restoreJaxbElementArrayProp(schemas, "TariffZoneRefs_RelStructure",
+                    "tariffZoneRef", "TariffZoneRef", "TariffZoneRef");
             restoreJaxbElementArrayProp(schemas, "StopPlaceRefs_RelStructure",
                     "stopPlaceRef", "StopPlaceRefStructure", "StopPlaceRef");
-
-            // Fix ParkingAreaRefs_RelStructure: restore items ref and required
             restoreJaxbElementArrayProp(schemas, "ParkingAreaRefs_RelStructure",
                     "parkingAreaRef", "ParkingAreaRefStructure", "ParkingAreaRef");
+            restoreJaxbElementArrayProp(schemas, "ParkingsInFrame_RelStructure",
+                    "parking", "Parking", "Parking");
+            setItems(schemas, "Quays_RelStructure", "quayRefOrQuay", new Schema<>());
+            setItems(schemas, "ParkingAreas_RelStructure", "parkingAreaRefOrParkingArea", new Schema<>());
+
+            // Every item is serialized as {type, value}, see JAXBElementWrappingSerializer
+            setItems(schemas, "ExplicitEquipments_RelStructure",
+                    "installedEquipmentRefOrInstalledEquipmentOrLocalServiceRef", ref("JAXBElementObject"));
+
+            // Properties that keep their NeTEx 1.x name
+            renameProperty(schemas, "GroupMembershipRefs_RelStructure",
+                    "groupOfPointsRef", "groupOfPointsRef_");
+            renameProperty(schemas, "SitePathJunctions_RelStructure",
+                    "genericPathJunctionRefOrSitePathJunctionOrPathJunction", "pathJunctionRefOrPathJunction");
+            // ... and is serialized unwrapped
+            setItems(schemas, "SitePathJunctions_RelStructure", "pathJunctionRefOrPathJunction", new Schema<>());
+            renameProperty(schemas, "SitePathLinks_RelStructure",
+                    "sitePathLinkRefOrSitePathLink", "pathLinkRefOrSitePathLink");
+            renameProperty(schemas, "ValidityConditions_RelStructure",
+                    "validityConditionRefOrValidBetweenOrValidityCondition",
+                    "validityConditionRefOrValidBetweenOrValidityCondition_");
+
+            // ParkingProperties.parkingRef is serialized unwrapped
+            setProperty(schemas, "ParkingProperties", "parkingRef", ref("ParkingRefStructure"), "ParkingRef");
+            schemas.remove("JAXBElementParkingRefStructure");
+
+            // PrintPresentationStructure.backgroundColour is serialized as Base64
+            setProperty(schemas, "PrintPresentationStructure", "backgroundColour",
+                    new StringSchema().format("byte"), "BackgroundColour");
+
+            // MultilingualString is serialized as {lang, textIdType, value}
+            Schema multilingualString = schemas.get("MultilingualString");
+            if (multilingualString != null && multilingualString.getProperties() != null) {
+                multilingualString.getProperties().remove("content");
+                setProperty(schemas, "MultilingualString", "value", new StringSchema(), null);
+                schemas.remove("TextType");
+            }
+
+            // Public codes are serialized as plain strings ...
+            String publicCodeRef = "#/components/schemas/PublicCodeStructure";
+            for (String schemaName : schemas.keySet()) {
+                Map<String, Schema> props = schemas.get(schemaName).getProperties();
+                if (props != null && props.get("publicCode") != null && publicCodeRef.equals(props.get("publicCode").get$ref())) {
+                    setProperty(schemas, schemaName, "publicCode", new StringSchema(), "PublicCode");
+                }
+            }
+            schemas.remove("PublicCodeStructure");
+            // ... except on ScheduledStopPoint, where it stays an object
+            setProperty(schemas, "ScheduledStopPoint", "publicCode", ref("PrivateCodeStructure"), "PublicCode");
+
+            // Enums keep their NeTEx 1.x value set
+            for (Schema<?> schema : schemas.values()) {
+                if (schema.getProperties() != null) {
+                    schema.getProperties().forEach(SwaggerConfiguration::removeNetex2EnumValues);
+                }
+            }
 
             // Restore TariffZoneRef schema (removed in new model, still referenced)
             if (!schemas.containsKey("TariffZoneRef")) {
                 schemas.put("TariffZoneRef", schemas.getOrDefault("ZoneRefStructure", new Schema<>()));
             }
         };
+    }
+
+    /** Enum values added in NeTEx 2.0, by property name. Tiamat does not export them. */
+    private static final Map<String, Set<String>> NETEX_2_ENUM_VALUES = Map.of(
+            "accessModes", Set.of("WHEELCHAIR", "ANIMAL_RIDE"),
+            "covered", Set.of("TRUE", "FALSE"),
+            "otherTransportModes", Set.of("ALL", "UNKNOWN", "INTERCITY_RAIL", "URBAN_RAIL", "TAXI", "SELF_DRIVE", "ANY_MODE"),
+            "parkingUserTypes", Set.of("WOMEN", "FAMILIES"),
+            "quayType", Set.of("RAIL_ISLAND_PLATFORM", "RAIL_PLATFORM_SECTOR", "METRO_ISLAND_PLATFORM",
+                    "METRO_ISLAND_PLATFORM_SECTOR", "HANDICAPPED_LEVEL_BOARDING_SECTOR",
+                    "BUS_STOP_WITHIN_ROADWAY_BOARDING", "TRAM_STOP_WITHIN_ROADWAY_BOARDING"),
+            "railSubmode", Set.of("LARGE_VEHICLE_TRANSPORT_RAIL_SERVICE"),
+            "telecabinSubmode", Set.of("PATERNOSTER"),
+            "vehicleModes", Set.of("ALL", "UNKNOWN", "INTERCITY_RAIL", "URBAN_RAIL", "TAXI", "SELF_DRIVE", "ANY_MODE")
+    );
+
+    @SuppressWarnings("unchecked")
+    private static void removeNetex2EnumValues(String propName, Schema<?> prop) {
+        Set<String> added = NETEX_2_ENUM_VALUES.get(propName);
+        Schema<Object> target = (Schema<Object>) (prop.getItems() != null ? prop.getItems() : prop);
+        if (added != null && target.getEnum() != null) {
+            target.setEnum(target.getEnum().stream().filter(value -> !added.contains(String.valueOf(value))).toList());
+        }
+    }
+
+    private static Schema<?> ref(String schemaName) {
+        return new Schema<>().$ref("#/components/schemas/" + schemaName);
     }
 
     private static void restoreJaxbElementArrayProp(Map<String, Schema> schemas,
@@ -207,9 +242,19 @@ public class SwaggerConfiguration {
             Map<String, Schema> props = schema.getProperties();
             Schema prop = props.get(propName);
             if (prop != null) {
-                prop.setItems(new Schema<>().$ref("#/components/schemas/" + itemsRef));
-                prop.xml(new io.swagger.v3.oas.models.media.XML().name(xmlName));
+                prop.setItems(ref(itemsRef));
+                prop.xml(new XML().name(xmlName));
                 schema.setRequired(List.of(propName));
+            }
+        }
+    }
+
+    private static void setItems(Map<String, Schema> schemas, String schemaName, String propName, Schema<?> items) {
+        Schema schema = schemas.get(schemaName);
+        if (schema != null && schema.getProperties() != null) {
+            Schema prop = (Schema) schema.getProperties().get(propName);
+            if (prop != null && prop.getItems() != null) {
+                prop.setItems(items);
             }
         }
     }
@@ -217,22 +262,23 @@ public class SwaggerConfiguration {
     private static void renameProperty(Map<String, Schema> schemas, String schemaName,
                                         String oldPropName, String newPropName) {
         Schema schema = schemas.get(schemaName);
+        if (schema != null && schema.getProperties() != null && schema.getProperties().containsKey(oldPropName)) {
+            Schema prop = (Schema) schema.getProperties().remove(oldPropName);
+            setProperty(schemas, schemaName, newPropName, prop, null);
+        }
+    }
+
+    /** Sets a property, keeping the properties sorted alphabetically. */
+    private static void setProperty(Map<String, Schema> schemas, String schemaName,
+                                     String propName, Schema<?> prop, String xmlName) {
+        Schema schema = schemas.get(schemaName);
         if (schema != null && schema.getProperties() != null) {
-            Map<String, Schema> props = schema.getProperties();
-            if (props.containsKey(oldPropName)) {
-                Schema prop = props.remove(oldPropName);
-                // Reset items to empty schema (unwrapped JAXBElements)
-                if (prop.getItems() != null) {
-                    prop.setItems(new Schema<>());
-                }
-                props.put(newPropName, prop);
-                // Re-sort alphabetically
-                Map<String, Schema> sorted = new LinkedHashMap<>();
-                props.entrySet().stream()
-                        .sorted(Map.Entry.comparingByKey())
-                        .forEach(e -> sorted.put(e.getKey(), e.getValue()));
-                schema.setProperties(sorted);
+            if (xmlName != null) {
+                prop.xml(new XML().name(xmlName));
             }
+            Map<String, Schema> sorted = new TreeMap<String, Schema>(schema.getProperties());
+            sorted.put(propName, prop);
+            schema.setProperties(new LinkedHashMap<>(sorted));
         }
     }
 

@@ -1,15 +1,15 @@
 package no.entur.mummu.util;
 
-import org.rutebanken.netex.model.StopPlace;
-import org.rutebanken.netex.model.VehicleModeEnumeration;
+import org.entur.netex2.model.StopPlace;
+import org.entur.netex2.model.AllPublicTransportModesEnumeration;
 
 import java.util.List;
 import java.util.function.Predicate;
 
 public class TransportModesFilter implements Predicate<StopPlace> {
-    private final List<VehicleModeEnumeration> transportModes;
+    private final List<AllPublicTransportModesEnumeration> transportModes;
 
-    public TransportModesFilter(List<VehicleModeEnumeration> transportModes) {
+    public TransportModesFilter(List<AllPublicTransportModesEnumeration> transportModes) {
         this.transportModes = transportModes;
     }
 

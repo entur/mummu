@@ -1,6 +1,6 @@
 package no.entur.mummu.util;
 
-import org.rutebanken.netex.model.EntityInVersionStructure;
+import org.entur.netex2.model.EntityInVersionStructure;
 
 import java.time.Instant;
 import java.time.ZoneId;

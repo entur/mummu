@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import org.rutebanken.netex.model.ScheduledStopPoint;
-import org.rutebanken.netex.model.StopPlace;
+import org.entur.netex2.model.ScheduledStopPoint;
+import org.entur.netex2.model.StopPlace;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -176,6 +176,8 @@ class RestResourceIntegrationTest {
                 .andExpect(content()
                         .contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.[*]").isNotEmpty())
+                .andExpect(jsonPath("$[?(@.publicCode == 'C')]").isNotEmpty())
+                .andExpect(jsonPath("$[?(@.publicCode == '')]").isEmpty())
                 .andExpect(openApi().isValid(validator));
     }
 
@@ -454,7 +456,7 @@ class RestResourceIntegrationTest {
         // JSON request - proving JSON serialization uses field access and does not mutate.
         var parking = netexEntitiesIndexLoader.getNetexEntitiesIndex()
                 .getParkingIndex().getLatestVersion("NSR:Parking:1");
-        var field = org.rutebanken.netex.model.Parking_VersionStructure.class
+        var field = org.entur.netex2.model.Parking_VersionStructure.class
                 .getDeclaredField("cardsAccepted");
         field.setAccessible(true);
         Assertions.assertNull(field.get(parking), "precondition: cardsAccepted starts null");

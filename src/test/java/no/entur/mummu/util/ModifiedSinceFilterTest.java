@@ -2,7 +2,7 @@ package no.entur.mummu.util;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.rutebanken.netex.model.StopPlace;
+import org.entur.netex2.model.StopPlace;
 
 import java.time.LocalDateTime;
 

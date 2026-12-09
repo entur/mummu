@@ -1,8 +1,8 @@
 package no.entur.mummu.util;
 
 import jakarta.xml.bind.JAXBElement;
-import org.rutebanken.netex.model.Quay;
-import org.rutebanken.netex.model.StopPlace;
+import org.entur.netex2.model.Quay;
+import org.entur.netex2.model.StopPlace;
 
 import java.util.List;
 import java.util.Objects;

@@ -1,7 +1,7 @@
 package no.entur.mummu.util;
 
-import org.rutebanken.netex.model.KeyValueStructure;
-import org.rutebanken.netex.model.StopPlace;
+import org.entur.netex2.model.KeyValueStructure;
+import org.entur.netex2.model.StopPlace;
 
 import java.util.function.Predicate;
 
