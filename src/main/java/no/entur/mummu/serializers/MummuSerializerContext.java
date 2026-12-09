@@ -2,7 +2,7 @@ package no.entur.mummu.serializers;
 
 import no.entur.mummu.services.NetexEntitiesIndexLoader;
 import org.entur.netex.index.api.NetexEntitiesIndex;
-import org.rutebanken.netex.model.SiteFrame;
+import org.entur.netex2.model.SiteFrame;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 

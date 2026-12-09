@@ -6,7 +6,7 @@ import no.entur.mummu.services.NetexEntitiesIndexLoader;
 import org.entur.netex.index.api.NetexEntitiesIndex;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.rutebanken.netex.model.StopPlace;
+import org.entur.netex2.model.StopPlace;
 
 import java.io.IOException;
 import java.util.ArrayList;

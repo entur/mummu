@@ -2,9 +2,9 @@ package no.entur.mummu.util;
 
 import org.entur.netex.index.api.NetexEntityIndex;
 import org.entur.netex.index.api.VersionedNetexEntityIndex;
-import org.rutebanken.netex.model.StopPlace;
-import org.rutebanken.netex.model.TopographicPlace;
-import org.rutebanken.netex.model.VersionOfObjectRefStructure;
+import org.entur.netex2.model.StopPlace;
+import org.entur.netex2.model.TopographicPlace;
+import org.entur.netex2.model.VersionOfObjectRefStructure;
 
 import java.util.List;
 import java.util.Optional;

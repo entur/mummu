@@ -1,6 +1,6 @@
 package no.entur.mummu.util;
 
-import org.rutebanken.netex.model.EntityStructure;
+import org.entur.netex2.model.EntityStructure;
 
 import java.util.Comparator;
 

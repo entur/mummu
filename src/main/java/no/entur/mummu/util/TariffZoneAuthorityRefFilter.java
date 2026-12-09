@@ -1,6 +1,6 @@
 package no.entur.mummu.util;
 
-import org.rutebanken.netex.model.TariffZone;
+import org.entur.netex2.model.TariffZone;
 
 import java.util.Collection;
 import java.util.function.Predicate;

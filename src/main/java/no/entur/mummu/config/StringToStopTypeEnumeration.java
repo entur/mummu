@@ -1,6 +1,6 @@
 package no.entur.mummu.config;
 
-import org.rutebanken.netex.model.StopTypeEnumeration;
+import org.entur.netex2.model.StopTypeEnumeration;
 import org.springframework.format.Formatter;
 
 import java.text.ParseException;

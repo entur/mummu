@@ -1,27 +1,27 @@
 package no.entur.mummu.services;
 
 import jakarta.xml.bind.JAXBElement;
-import org.rutebanken.netex.model.FareZone;
-import org.rutebanken.netex.model.FareZonesInFrame_RelStructure;
-import org.rutebanken.netex.model.GroupOfStopPlaces;
-import org.rutebanken.netex.model.GroupOfTariffZones;
-import org.rutebanken.netex.model.GroupsOfStopPlacesInFrame_RelStructure;
-import org.rutebanken.netex.model.GroupsOfTariffZonesInFrame_RelStructure;
-import org.rutebanken.netex.model.ObjectFactory;
-import org.rutebanken.netex.model.Parking;
-import org.rutebanken.netex.model.ParkingsInFrame_RelStructure;
-import org.rutebanken.netex.model.Quay;
-import org.rutebanken.netex.model.Quays_RelStructure;
-import org.rutebanken.netex.model.ScheduledStopPoint;
-import org.rutebanken.netex.model.ScheduledStopPointsInFrame_RelStructure;
-import org.rutebanken.netex.model.Site_VersionStructure;
-import org.rutebanken.netex.model.StopPlace;
-import org.rutebanken.netex.model.StopPlacesInFrame_RelStructure;
-import org.rutebanken.netex.model.TariffZone;
-import org.rutebanken.netex.model.TariffZonesInFrame_RelStructure;
-import org.rutebanken.netex.model.TopographicPlace;
-import org.rutebanken.netex.model.TopographicPlacesInFrame_RelStructure;
-import org.rutebanken.netex.model.Zone_VersionStructure;
+import org.entur.netex2.model.FareZone;
+import org.entur.netex2.model.FareZonesInFrame_RelStructure;
+import org.entur.netex2.model.GroupOfStopPlaces;
+import org.entur.netex2.model.GroupOfTariffZones;
+import org.entur.netex2.model.GroupsOfStopPlacesInFrame_RelStructure;
+import org.entur.netex2.model.GroupsOfTariffZonesInFrame_RelStructure;
+import org.entur.netex2.model.ObjectFactory;
+import org.entur.netex2.model.Parking;
+import org.entur.netex2.model.ParkingsInFrame_RelStructure;
+import org.entur.netex2.model.Quay;
+import org.entur.netex2.model.Quays_RelStructure;
+import org.entur.netex2.model.ScheduledStopPoint;
+import org.entur.netex2.model.ScheduledStopPointsInFrame_RelStructure;
+import org.entur.netex2.model.Site_VersionStructure;
+import org.entur.netex2.model.StopPlace;
+import org.entur.netex2.model.StopPlacesInFrame_RelStructure;
+import org.entur.netex2.model.TariffZone;
+import org.entur.netex2.model.TariffZonesInFrame_RelStructure;
+import org.entur.netex2.model.TopographicPlace;
+import org.entur.netex2.model.TopographicPlacesInFrame_RelStructure;
+import org.entur.netex2.model.Zone_VersionStructure;
 
 import javax.xml.namespace.QName;
 import java.util.Collection;
@@ -47,10 +47,7 @@ public class NetexObjectFactory extends ObjectFactory {
     }
 
     public JAXBElement<StopPlacesInFrame_RelStructure> createStopPlaces(List<StopPlace> stopPlaces) {
-        Collection<JAXBElement<? extends Site_VersionStructure>> elements = stopPlaces.stream()
-                .map(this::createStopPlace)
-                .collect(Collectors.toList());
-        var stopPlacesInFrame = createStopPlacesInFrame_RelStructure().withStopPlace_(elements);
+        var stopPlacesInFrame = createStopPlacesInFrame_RelStructure().withStopPlace(stopPlaces);
         return new JAXBElement<>(_stopPlaces_QNAME, StopPlacesInFrame_RelStructure.class, stopPlacesInFrame);
     }
 
@@ -74,7 +71,10 @@ public class NetexObjectFactory extends ObjectFactory {
     }
 
     public JAXBElement<ParkingsInFrame_RelStructure> createParkings(Collection<Parking> parkings) {
-        var parkingsInFrame = createParkingsInFrame_RelStructure().withParking(parkings);
+        Collection<JAXBElement<? extends Site_VersionStructure>> elements = parkings.stream()
+                .map(this::createParking)
+                .collect(Collectors.toList());
+        var parkingsInFrame = createParkingsInFrame_RelStructure().withParking(elements);
         return new JAXBElement<>(_parkings_QNAME, ParkingsInFrame_RelStructure.class, parkingsInFrame);
     }
 

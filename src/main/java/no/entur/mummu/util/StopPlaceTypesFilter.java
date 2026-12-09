@@ -1,7 +1,7 @@
 package no.entur.mummu.util;
 
-import org.rutebanken.netex.model.StopPlace;
-import org.rutebanken.netex.model.StopTypeEnumeration;
+import org.entur.netex2.model.StopPlace;
+import org.entur.netex2.model.StopTypeEnumeration;
 
 import java.util.List;
 import java.util.function.Predicate;

@@ -2,8 +2,8 @@ package no.entur.mummu.services;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import no.entur.mummu.util.MultimodalFilter;
-import org.rutebanken.netex.model.StopTypeEnumeration;
-import org.rutebanken.netex.model.VehicleModeEnumeration;
+import org.entur.netex2.model.StopTypeEnumeration;
+import org.entur.netex2.model.AllPublicTransportModesEnumeration;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
@@ -43,7 +43,7 @@ public class StopPlacesRequestParams {
         description = "Filter by one or more transport modes",
         example = "[\"RAIL\", \"BUS\"]"
     )
-    private List<VehicleModeEnumeration> transportModes;
+    private List<AllPublicTransportModesEnumeration> transportModes;
 
     @Schema(
         description = "Filter by one or more stop place types",
@@ -109,11 +109,11 @@ public class StopPlacesRequestParams {
         this.multimodal = multimodal;
     }
 
-    public List<VehicleModeEnumeration> getTransportModes() {
+    public List<AllPublicTransportModesEnumeration> getTransportModes() {
         return transportModes;
     }
 
-    public void setTransportModes(List<VehicleModeEnumeration> transportModes) {
+    public void setTransportModes(List<AllPublicTransportModesEnumeration> transportModes) {
         this.transportModes = transportModes;
     }
 

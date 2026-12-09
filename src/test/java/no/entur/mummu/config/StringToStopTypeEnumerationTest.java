@@ -2,8 +2,8 @@ package no.entur.mummu.config;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.rutebanken.netex.model.StopTypeEnumeration;
-import org.rutebanken.netex.model.VehicleModeEnumeration;
+import org.entur.netex2.model.StopTypeEnumeration;
+import org.entur.netex2.model.AllPublicTransportModesEnumeration;
 
 import java.text.ParseException;
 import java.util.Locale;

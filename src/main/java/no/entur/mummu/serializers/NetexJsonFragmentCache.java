@@ -6,7 +6,7 @@ import com.google.common.cache.CacheBuilder;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.binder.cache.GuavaCacheMetrics;
-import org.rutebanken.netex.model.EntityInVersionStructure;
+import org.entur.netex2.model.EntityInVersionStructure;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 

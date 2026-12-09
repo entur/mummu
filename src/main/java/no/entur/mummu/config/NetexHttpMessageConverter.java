@@ -2,7 +2,7 @@ package no.entur.mummu.config;
 
 import jakarta.xml.bind.JAXBContext;
 import no.entur.mummu.resources.ErrorResponse;
-import org.rutebanken.netex.model.PublicationDeliveryStructure;
+import org.entur.netex2.model.PublicationDeliveryStructure;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;

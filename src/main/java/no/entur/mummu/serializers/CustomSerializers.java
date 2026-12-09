@@ -7,6 +7,8 @@ import com.fasterxml.jackson.databind.SerializationConfig;
 import com.fasterxml.jackson.databind.module.SimpleSerializers;
 import com.fasterxml.jackson.databind.type.TypeFactory;
 import jakarta.xml.bind.JAXBElement;
+import org.entur.netex2.model.MultilingualString;
+import org.entur.netex2.model.PublicCodeStructure;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -24,6 +26,8 @@ public class CustomSerializers extends SimpleSerializers {
     @Autowired
     public CustomSerializers(MummuSerializerContext mummuSerializerContext) {
         this.mummuSerializerContext = mummuSerializerContext;
+        addSerializer(MultilingualString.class, new MultilingualStringSerializer());
+        addSerializer(PublicCodeStructure.class, new PublicCodeSerializer());
     }
 
     @Override

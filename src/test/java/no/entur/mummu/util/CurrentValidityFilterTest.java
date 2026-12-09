@@ -2,8 +2,8 @@ package no.entur.mummu.util;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.rutebanken.netex.model.StopPlace;
-import org.rutebanken.netex.model.ValidBetween;
+import org.entur.netex2.model.StopPlace;
+import org.entur.netex2.model.ValidBetween;
 
 import java.time.LocalDate;
 import java.time.ZoneId;

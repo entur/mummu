@@ -8,11 +8,23 @@ import com.fasterxml.jackson.databind.Module;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import org.rutebanken.netex.model.ParkingAreaRefs_RelStructure;
-import org.rutebanken.netex.model.ParkingAreas_RelStructure;
-import org.rutebanken.netex.model.Quays_RelStructure;
-import org.rutebanken.netex.model.StopPlaceRefs_RelStructure;
-import org.rutebanken.netex.model.TariffZoneRefs_RelStructure;
+import org.entur.netex2.model.CycleStorageEquipment_VersionStructure;
+import org.entur.netex2.model.Equipment_VersionStructure;
+import org.entur.netex2.model.ExplicitEquipments_RelStructure;
+import org.entur.netex2.model.GroupMembershipRefs_RelStructure;
+import org.entur.netex2.model.ParkingAreaRefs_RelStructure;
+import org.entur.netex2.model.ParkingAreas_RelStructure;
+import org.entur.netex2.model.ParkingCapacity_VersionedChildStructure;
+import org.entur.netex2.model.ParkingProperties_VersionedChildStructure;
+import org.entur.netex2.model.PrintPresentationStructure;
+import org.entur.netex2.model.Quays_RelStructure;
+import org.entur.netex2.model.ScheduledStopPoint_DerivedViewStructure;
+import org.entur.netex2.model.ScheduledStopPoint_VersionStructure;
+import org.entur.netex2.model.SeatingEquipment_VersionStructure;
+import org.entur.netex2.model.SitePathLinks_RelStructure;
+import org.entur.netex2.model.StopPlaceRefs_RelStructure;
+import org.entur.netex2.model.TariffZoneRefs_RelStructure;
+import org.entur.netex2.model.ValidityConditions_RelStructure;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.stereotype.Component;
 
@@ -71,6 +83,18 @@ public class NetexJsonObjectMapper {
                 .mixIn(ParkingAreas_RelStructure.class, NetexJsonMixins.ParkingAreasRelStructureMixin.class)
                 .mixIn(StopPlaceRefs_RelStructure.class, NetexJsonMixins.StopPlaceRefsRelStructureMixin.class)
                 .mixIn(ParkingAreaRefs_RelStructure.class, NetexJsonMixins.ParkingAreaRefsRelStructureMixin.class)
+                .mixIn(GroupMembershipRefs_RelStructure.class, NetexJsonMixins.GroupMembershipRefsRelStructureMixin.class)
+                .mixIn(SitePathLinks_RelStructure.class, NetexJsonMixins.SitePathLinksRelStructureMixin.class)
+                .mixIn(ValidityConditions_RelStructure.class, NetexJsonMixins.ValidityConditionsRelStructureMixin.class)
+                .mixIn(ParkingProperties_VersionedChildStructure.class, NetexJsonMixins.ParkingRefMixin.class)
+                .mixIn(ParkingCapacity_VersionedChildStructure.class, NetexJsonMixins.ParkingRefMixin.class)
+                .mixIn(CycleStorageEquipment_VersionStructure.class, NetexJsonMixins.CycleStorageEquipmentVersionStructureMixin.class)
+                .mixIn(ExplicitEquipments_RelStructure.class, NetexJsonMixins.ExplicitEquipmentsRelStructureMixin.class)
+                .mixIn(SeatingEquipment_VersionStructure.class, NetexJsonMixins.SeatingEquipmentVersionStructureMixin.class)
+                .mixIn(PrintPresentationStructure.class, NetexJsonMixins.PrintPresentationStructureMixin.class)
+                .mixIn(ScheduledStopPoint_VersionStructure.class, NetexJsonMixins.PublicCodeObjectMixin.class)
+                .mixIn(ScheduledStopPoint_DerivedViewStructure.class, NetexJsonMixins.PublicCodeObjectMixin.class)
+                .mixIn(Equipment_VersionStructure.class, NetexJsonMixins.PublicCodeObjectMixin.class)
                 .build();
     }
 }
