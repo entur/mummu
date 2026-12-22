@@ -18,6 +18,7 @@
         <netex-parser-java.version>5.0.7</netex-parser-java.version>
         <jakarta-xml-bind.version>4.0.6</jakarta-xml-bind.version>
         <glassfish-jaxb.version>4.0.9</glassfish-jaxb.version>
+        <janino.version>3.1.12</janino.version>
     </properties>
 
     <licenses>
@@ -93,6 +94,7 @@
         <dependency>
             <groupId>org.codehaus.janino</groupId>
             <artifactId>janino</artifactId>
+            <version>${janino.version}</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
