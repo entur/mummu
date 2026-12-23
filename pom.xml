@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.entur.ror</groupId>
         <artifactId>superpom</artifactId>
-        <version>7.7.0</version>
+        <version>7.8.0</version>
     </parent>
     <groupId>org.entur</groupId>
     <artifactId>mummu</artifactId>
@@ -14,10 +14,10 @@
     <description>Read-only API for stop place related NeTEx entities</description>
     <properties>
         <java.version>21</java.version>
-        <entur.helpers.version>7.5.0</entur.helpers.version>
-        <netex-parser-java.version>5.0.7</netex-parser-java.version>
+        <entur.helpers.version>7.5.1</entur.helpers.version>
+        <netex-parser-java.version>5.0.8</netex-parser-java.version>
         <jakarta-xml-bind.version>4.0.6</jakarta-xml-bind.version>
-        <glassfish-jaxb.version>4.0.9</glassfish-jaxb.version>
+        <glassfish-jaxb.version>4.0.10</glassfish-jaxb.version>
         <janino.version>3.1.12</janino.version>
     </properties>
 
